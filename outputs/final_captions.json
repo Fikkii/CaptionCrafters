@@ -1,0 +1,32 @@
+[
+  {
+    "video_file": "Vocamonix - prison song (Finding Messiah) (640 X 360).mp4",
+    "base_description": "A group of men in tattered costumes with bound wrists perform synchronized dance movements in an industrial warehouse with concrete pillars and overhead pipes.",
+    "captions": {
+      "formal": "Amidst concrete pillars and suspended conduits, masculine figures in lacerated habiliments and manacled extremities are observed executing simultaneous kinetic sequences within the industrial warehouse.",
+      "sarcastic": "Are men in tattered costumes with bound wrists performing synchronized movements near concrete pillars and overhead pipes art now, or just another Tuesday?",
+      "humorous_tech": "Undefined behaviour: bound zombie processes in tattered threads executed synchronized choreography in warehouse pipeline columns.",
+      "humorous_non_tech": "Bro, these bound dudes in tattered fits doing synchronized warehouse choreography are literally me stepping on Lego while filing taxes with bad WiFi—absolute cinema, no cap!"
+    }
+  },
+  {
+    "video_file": "The Chainsmokers, ILLENIUM - Takeaway (Official Video) ft. Lennon Stella (360 X 640).mp4",
+    "base_description": "A man rides in a helicopter past the Statue of Liberty and walks through The Vessel structure in New York City.",
+    "captions": {
+      "formal": "The individual is conveyed through aerial transit past the neoclassical colossus and is subsequently observed to perambulate the reticulated superstructure denominated The Vessel.",
+      "sarcastic": "Is a helicopter ride past a statue and a stroll through that giant staircase supposed to be profound, or is this just what happens when money gets bored?",
+      "humorous_tech": "Kernel panic: helicopter process hit segmentation fault at Liberty and dumped user into The Vessel infinite loop.",
+      "humorous_non_tech": "Bro's helicoptering past Lady Liberty and walking The Vessel while I'm eating a sad salad, skipping leg day, and screaming at WiFi—gym bro vision, dad bod reality."
+    }
+  },
+  {
+    "video_file": "VID-20260703-WA0009.mp4",
+    "base_description": "A person wearing a cap and a white shirt stands at a podium bearing an official seal, accompanied by a uniformed individual, while one frame shows a crowd of onlookers.",
+    "captions": {
+      "formal": "A cap-clad figure in white is stationed at a seal-adorned podium, accompanied by a uniformed individual, whilst a crowd is observed in one frame.",
+      "sarcastic": "A person in a cap and white shirt stands at a podium with a seal while a uniformed extra looms and a crowd stares—could anything matter less?",
+      "humorous_tech": "sudo escalation at podium.seal: cap-wearing process triggered kernel panic, uniformed thread null pointer exception, crowd buffer overflow.",
+      "humorous_non_tech": "Bro in a white shirt and cap at a podium with an official seal said \"main character,\" but the uniformed guy and crowd know he is a Monday gym fail."
+    }
+  }
+]
