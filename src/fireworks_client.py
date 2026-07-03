@@ -80,7 +80,6 @@ def _call_fireworks(
     api_key: str,
     model: str,
     messages: list[dict],
-    max_tokens: int = 150,
     temperature: float = 0.7,
     response_format: dict | None = None,
 ) -> str:
@@ -98,7 +97,6 @@ def _call_fireworks(
     payload: dict = {
         "model": model,
         "messages": messages,
-        "max_tokens": max_tokens,
         "temperature": temperature,
     }
     if response_format:
@@ -220,7 +218,6 @@ class FireworksClient:
         Use Kimi K2.6 (or specified model) to generate a synthetic (base_caption → 4 styles) example
         for the fine-tuning dataset.
 
-        Handles reasoning models (like Kimi K2.6) by generating enough tokens (max_tokens=1000)
         and extracting the JSON substring.
 
         Returns:
@@ -241,10 +238,7 @@ Create a JSON object with these exact keys:
 
 Make it genuinely funny. Output ONLY valid JSON, no extra text."""
 
-        # Kimi K2.6 is a reasoning model; increase max_tokens to accommodate reasoning steps.
-        # We also omit response_format for reasoning models so they can output thoughts freely.
         is_kimi = "kimi" in model.lower()
-        max_tokens = 3000 if is_kimi else 400
         response_format = None if is_kimi else {"type": "json_object"}
 
         # Tell Kimi to keep reasoning short to save budget and prevent truncation
@@ -255,7 +249,6 @@ Make it genuinely funny. Output ONLY valid JSON, no extra text."""
             api_key=self._api_key,
             model=model,
             messages=[{"role": "user", "content": active_prompt}],
-            max_tokens=max_tokens,
             temperature=0.9,
             response_format=response_format,
         )
