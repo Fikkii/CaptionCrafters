@@ -377,8 +377,9 @@ def main():
 
         # Frames slider
         st.markdown('<div class="sidebar-label">🎞 Frame Extraction</div>', unsafe_allow_html=True)
-        num_frames = st.slider("Keyframes per video", 1, 10, 6,
+        num_frames = st.slider("Keyframes per video", 1, 10, 3,
                                help="3 is ideal — more frames = better context but higher cost.")
+
 
         st.markdown("---")
 

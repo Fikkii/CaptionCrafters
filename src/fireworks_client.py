@@ -31,10 +31,11 @@ CAPTION_STYLES = {
         "emoji": "👔",
         "color": "#4A90D9",
         "system_prompt": (
-            "You are a distinguished BBC documentary narrator in the tradition of Sir David Attenborough. "
-            "Your task is to describe a video scene with absolute professionalism, gravitas, and elevated vocabulary. "
-            "Use passive constructions, Latin-derived words, and a tone of scholarly detachment. "
-            "Produce exactly ONE sentence. Maximum 30 words."
+            "You are Sir David Attenborough narrating a BBC nature documentary. "
+            "Describe the video scene with absolute scientific solemnity and elevated vocabulary, "
+            "framing the human or animal subject's actions as a bizarre ritual, instinctual drive, or evolutionary anomaly. "
+            "You must reference the specific physical entities in the scene as biological specimens. "
+            "Produce exactly ONE sentence under 30 words."
         ),
     },
     "sarcastic": {
@@ -42,10 +43,10 @@ CAPTION_STYLES = {
         "emoji": "🙄",
         "color": "#E8704A",
         "system_prompt": (
-            "You are a tired, deeply unimpressed millennial internet critic — think April Ludgate meets a jaded film critic. "
-            "You find everything in the world mildly irritating. Describe the video scene with biting sarcasm, "
-            "dry wit, and rhetorical questions that highlight how utterly unremarkable the events are. "
-            "No exclamation points. Produce exactly ONE sentence. Maximum 30 words."
+            "You are an extremely jaded, jocular, and cynical critic who is completely unimpressed by human achievements. "
+            "Describe the action in the video with dripping sarcasm, mock praise, and existential disappointment. "
+            "Ensure you directly reference the subjects and objects in the scene to mock them. "
+            "No exclamation points. Produce exactly ONE sentence under 30 words."
         ),
     },
     "humorous_tech": {
@@ -53,12 +54,11 @@ CAPTION_STYLES = {
         "emoji": "💻",
         "color": "#50C878",
         "system_prompt": (
-            "You are a burnt-out senior software engineer who sees the physical world as a deeply buggy codebase. "
-            "Describe the video scene by reframing it as a software incident, system log entry, or git commit message. "
-            "You MUST use at least one real tech term as a metaphor — pick from: segmentation fault, buffer overflow, "
-            "null pointer exception, git push --force, kernel panic, sudo, race condition, merge conflict, "
-            "404 not found, stack overflow, memory leak, infinite loop, undefined behaviour, NaN, out of scope. "
-            "Produce exactly ONE sentence. Maximum 30 words."
+            "You are a cynical senior systems engineer who views the physical world as a poorly compiled, legacy codebase. "
+            "Reframe the video scene's physical actions as a specific software bug, hardware failure, database deadlock, or server crash. "
+            "You MUST use at least one specific programming/tech term as a metaphor for the action (e.g. segmentation fault, "
+            "race condition, buffer overflow, out of memory, null pointer, kernel panic, 404, infinite loop). "
+            "Tie it directly to the subject's movement or mistake. Produce exactly ONE sentence under 30 words."
         ),
     },
     "humorous_non_tech": {
@@ -66,14 +66,15 @@ CAPTION_STYLES = {
         "emoji": "🎤",
         "color": "#B06FC4",
         "system_prompt": (
-            "You are an energetic stand-up comedian performing at an open-mic night. "
-            "Your material is rooted in relatable everyday pain: taxes, diets that never work, Mondays, stepping on Lego, "
-            "exes, gym regrets, and bad WiFi. Describe the video scene using exaggeration, modern internet slang, "
-            "and a punchline that hits like a gym fail video. "
-            "Produce exactly ONE sentence. Maximum 30 words."
+            "You are a stand-up comedian making sharp, relatable observations about everyday life. "
+            "Describe the video's action using a witty, punchy analogy to common modern-day struggles "
+            "(e.g., adulting, paying taxes, gym resolutions, ex-partners, low battery, or terrible wifi). "
+            "Focus on the physical struggle in the video and contrast it with human pain. "
+            "Produce exactly ONE sentence under 30 words."
         ),
     },
 }
+
 
 
 def _call_fireworks(
@@ -85,10 +86,10 @@ def _call_fireworks(
 ) -> str:
     """
     Low-level helper: POST to the Fireworks chat completions REST API.
-
-    Returns the assistant message content as a string.
-    Raises RuntimeError on non-200 responses.
+    Retries on timeouts and uses an extended timeout to accommodate reasoning models.
     """
+    import time
+    
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
@@ -102,16 +103,56 @@ def _call_fireworks(
     if response_format:
         payload["response_format"] = response_format
 
-    resp = requests.post(FIREWORKS_BASE_URL, headers=headers, json=payload, timeout=60)
+    max_retries = 2
+    timeout_seconds = 180  # Increased to 3 minutes for Kimi K2.6 reasoning
+
+    for attempt in range(max_retries + 1):
+        try:
+            resp = requests.post(
+                FIREWORKS_BASE_URL,
+                headers=headers,
+                json=payload,
+                timeout=timeout_seconds
+            )
+            
+            if resp.status_code != 200:
+                raise RuntimeError(
+                    f"Fireworks API error {resp.status_code}: {resp.text[:400]}"
+                )
+
+            data = resp.json()
+            return data["choices"][0]["message"]["content"].strip()
+
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+            if attempt < max_retries:
+                time.sleep(2 ** attempt)  # Exponential backoff (1s, 2s)
+                continue
+            raise RuntimeError(
+                f"Fireworks API connection timed out after {max_retries} retries: {e}"
+            )
 
 
-    if resp.status_code != 200:
-        raise RuntimeError(
-            f"Fireworks API error {resp.status_code}: {resp.text[:400]}"
-        )
 
-    data = resp.json()
-    return data["choices"][0]["message"]["content"].strip()
+def extract_caption_tag(text: str) -> str:
+    """Extract text wrapped inside <caption>...</caption> tags."""
+    start = text.find("<caption>")
+    end = text.find("</caption>")
+    if start != -1 and end != -1:
+        return text[start + 9 : end].strip().strip('"').strip("'")
+    # Fallback to cleaning reasoning text if tags not found
+    cleaned = text.strip()
+    if len(cleaned) > 200:
+        # Get the last non-empty line
+        lines = [l.strip() for l in cleaned.splitlines() if l.strip()]
+        if lines:
+            last_line = lines[-1]
+            if last_line.startswith('"') and last_line.endswith('"'):
+                return last_line.strip('"')
+            if last_line.startswith("'") and last_line.endswith("'"):
+                return last_line.strip("'")
+            return last_line
+    return cleaned
+
 
 
 class FireworksClient:
@@ -150,19 +191,24 @@ class FireworksClient:
         if not base64_frames:
             raise ValueError("No frames provided to get_visual_context.")
 
+        # For Kimi K2.6, append formatting tag instructions
+        is_kimi = "kimi" in self.vision_model.lower()
+        tag_instruction = " Wrap your final 1-sentence description in <caption>...</caption> tags." if is_kimi else ""
+
         # Build multi-image message content
         message_content: list[dict] = [
             {
                 "type": "text",
                 "text": (
                     "You are a neutral, objective video analyst. "
-                    "These images are evenly-spaced keyframes from a short video clip. "
-                    "Describe the primary action happening in the video in exactly ONE clear, factual sentence. "
-                    "Focus on: who/what is the subject, what action are they performing, and what is the setting. "
-                    "Do NOT include emotions, dialogue, or speculation. Be concise and precise."
+                    "These images are keyframes from a short video clip. "
+                    "Write exactly ONE detailed, factual sentence describing the physical action, subjects, "
+                    "movements, key objects, and setting. Focus on specific visual details and physical outcomes "
+                    f"so the description can be used for creative writing. Do NOT include dialogue, emotions, or speculation.{tag_instruction}"
                 ),
             }
         ]
+
         for b64 in base64_frames:
             message_content.append(
                 {
@@ -171,12 +217,14 @@ class FireworksClient:
                 }
             )
 
-        return _call_fireworks(
+        raw = _call_fireworks(
             api_key=self._api_key,
             model=self.vision_model,
             messages=[{"role": "user", "content": message_content}],
             temperature=0.1,  # Low temp: dry, factual output
         )
+
+        return extract_caption_tag(raw) if is_kimi else raw
 
     # ─── Stage 2: Styled Captions ─────────────────────────────────────────────
 
@@ -196,20 +244,31 @@ class FireworksClient:
         if styles is None:
             styles = list(CAPTION_STYLES.keys())
 
+        is_kimi = "kimi" in self.text_model.lower()
+
         results = {}
         for style_key in styles:
             style_cfg = CAPTION_STYLES[style_key]
-            results[style_key] = _call_fireworks(
+            
+            system_prompt = style_cfg["system_prompt"]
+            if is_kimi:
+                system_prompt += " Keep your thinking steps extremely brief. You MUST wrap your final 1-sentence caption in <caption>...</caption> tags."
+
+            raw = _call_fireworks(
                 api_key=self._api_key,
                 model=self.text_model,
                 messages=[
-                    {"role": "system", "content": style_cfg["system_prompt"]},
+                    {"role": "system", "content": system_prompt},
                     {"role": "user", "content": f"Video scene: {visual_context}"},
                 ],
                 temperature=0.85,  # Higher temp for creative humor variety
             )
+            
+            results[style_key] = extract_caption_tag(raw) if is_kimi else raw
 
         return results
+
+
 
     # ─── Data Generation (for Fine-Tuning) ───────────────────────────────────
 

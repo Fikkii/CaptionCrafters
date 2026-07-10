@@ -21,12 +21,12 @@
   },
   {
     "video_file": "VID-20260703-WA0009.mp4",
-    "base_description": "A person wearing a cap and a white shirt stands at a podium bearing an official seal, accompanied by a uniformed individual, while one frame shows a crowd of onlookers.",
+    "base_description": "A man wearing a white traditional garment, a purple-and-white cap with white circular insignia, and a yellow sash printed with \"GRAND\" speaks into a microphone at a green podium bearing the Seal of the President of the Federal Republic of Nigeria, while a uniformed officer stands at attention behind him and guests in traditional and formal attire occupy ornate chairs at round tables set with floral centerpieces, water bottles, and glassware in the banquet hall.",
     "captions": {
-      "formal": "A cap-clad figure in white is stationed at a seal-adorned podium, accompanied by a uniformed individual, whilst a crowd is observed in one frame.",
-      "sarcastic": "A person in a cap and white shirt stands at a podium with a seal while a uniformed extra looms and a crowd stares—could anything matter less?",
-      "humorous_tech": "sudo escalation at podium.seal: cap-wearing process triggered kernel panic, uniformed thread null pointer exception, crowd buffer overflow.",
-      "humorous_non_tech": "Bro in a white shirt and cap at a podium with an official seal said \"main character,\" but the uniformed guy and crowd know he is a Monday gym fail."
+      "formal": "Clad in white plumage, purple cap, and yellow 'GRAND' sash, specimen vocalizes into microphone at green territorial marker adorned with presidential insignia while uniformed subordinates and conspecifics observe ritual.",
+      "sarcastic": "A GRAND sashed buffoon in a polka-dot purple cap drones into a microphone at a Nigerian seal podium while a stiff officer and guests endure floral water bottle futility.",
+      "humorous_tech": "Privilege escalation: GRAND thread hijacks presidential podium microphone while watchdog officer deadlocks in uninterruptible sleep.",
+      "humorous_non_tech": "Speaking through layers heavier than adulting, he stands regal while his back aches like my soul during tax season."
     }
   }
 ]
