@@ -21,12 +21,12 @@
   },
   {
     "video_file": "VID-20260703-WA0009.mp4",
-    "base_description": "A person wearing a cap and a white shirt stands at a podium bearing an official seal, accompanied by a uniformed individual, while one frame shows a crowd of onlookers.",
+    "base_description": "A person stands at a podium bearing an official seal and addresses an audience.",
     "captions": {
-      "formal": "A cap-clad figure in white is stationed at a seal-adorned podium, accompanied by a uniformed individual, whilst a crowd is observed in one frame.",
-      "sarcastic": "A person in a cap and white shirt stands at a podium with a seal while a uniformed extra looms and a crowd stares—could anything matter less?",
-      "humorous_tech": "sudo escalation at podium.seal: cap-wearing process triggered kernel panic, uniformed thread null pointer exception, crowd buffer overflow.",
-      "humorous_non_tech": "Bro in a white shirt and cap at a podium with an official seal said \"main character,\" but the uniformed guy and crowd know he is a Monday gym fail."
+      "formal": "Upon a rostrum adorned with official insignia, a dignitary is observed delivering an oration to assembled auditors.",
+      "sarcastic": "So someone with an official seal stands at a podium and addresses us— groundbreaking, or are we just pretending this ritual still matters because the chairs are fancy.",
+      "humorous_tech": "Incident: unauthorized process at podium.seal with sudo triggered buffer overflow into audience memory, resulting in segmentation fault.",
+      "humorous_non_tech": "Bro's at the podium with the official seal addressing the audience about taxes and the whole room folded like a failed squat, no cap!"
     }
   }
 ]
